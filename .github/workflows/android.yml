@@ -7,15 +7,18 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
+      - name: Download public source
+        run: |
+          git clone --depth 1 --branch main https://github.com/Chan2111/AuraPay.git source
+          cp -R source/. .
+          rm -rf source
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
