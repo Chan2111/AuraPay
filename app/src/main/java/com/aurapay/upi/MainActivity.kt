@@ -120,7 +120,7 @@ private fun HomePage(onOpen: (String) -> Unit) {
                 Service("Water", Icons.Outlined.WaterDrop), Service("Broadband", Icons.Outlined.Cable),
                 Service("Credit card", Icons.Outlined.CreditCard), Service("All bills", Icons.Outlined.ReceiptLong)
             )
-            LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.fillMaxWidth().height(190.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.fillMaxWidth().height(250.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(services) { service -> ServiceTile(service) { onOpen(service.title) } }
             }
         }
@@ -161,6 +161,7 @@ private fun OffersPage() {
 private fun ProfilePage(onOpen: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageHeading("Your profile", "Manage your AuraPay preferences") }
+        item { FeatureRow(Icons.Outlined.PhoneAndroid, "Verify mobile number", "Add your number and verify it") { onOpen("Verify mobile number") } }
         item { FeatureRow(Icons.Outlined.PersonOutline, "Personal details", "Profile setup preview") { onOpen("Personal details") } }
         item { FeatureRow(Icons.Outlined.AccountBalance, "Bank accounts", "No bank account linked") { onOpen("Bank accounts") } }
         item { FeatureRow(Icons.Outlined.Lock, "Security & privacy", "Secure setup will use approved partner flows") { onOpen("Security & privacy") } }
@@ -175,7 +176,24 @@ private fun DetailPage(title: String, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("‹  Back", color = Purple, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onBack() })
         PageHeading(title, "This feature is a preview only.")
-        EmptyCard("Not connected yet", "AuraPay is not connected to Bihar Gramin Bank or any UPI network. Do not enter OTP, UPI PIN, card details or banking passwords here. Real payments require written bank/PSP approval and an authorized integration.")
+        if (title == "Verify mobile number") {
+            var phone by remember { mutableStateOf("") }
+            var otp by remember { mutableStateOf("") }
+            var otpStep by remember { mutableStateOf(false) }
+            var message by remember { mutableStateOf("") }
+            Text("Mobile number", color = Ink, fontWeight = FontWeight.SemiBold)
+            OutlinedTextField(value = phone, onValueChange = { if (it.length <= 10 && it.all(Char::isDigit)) phone = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("10-digit mobile number") }, prefix = { Text("+91 ") }, singleLine = true)
+            Button(onClick = { otpStep = phone.length == 10; message = if (otpStep) "Demo only: no SMS has been sent." else "Please enter a valid 10-digit number." }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Purple)) { Text("Send OTP") }
+            if (otpStep) {
+                Text("Enter OTP", color = Ink, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(value = otp, onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) otp = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("6-digit OTP (demo)") }, singleLine = true)
+                Button(onClick = { message = "Demo preview only. Real SMS verification is not active." }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Purple)) { Text("Verify number") }
+            }
+            if (message.isNotBlank()) Text(message, color = Muted, fontSize = 12.sp)
+            Text("This screen does not send SMS or verify ownership yet. A verified SMS provider and secure backend are required.", color = Muted, fontSize = 12.sp)
+        } else {
+            EmptyCard("Not connected yet", "AuraPay is not connected to Bihar Gramin Bank or any UPI network. Do not enter OTP, UPI PIN, card details or banking passwords here. Real payments require written bank/PSP approval and an authorized integration.")
+        }
         DemoNotice()
     }
 }
